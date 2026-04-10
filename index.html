@@ -1,0 +1,633 @@
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KSP 音声文字起こし</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #ddd9d0;
+    --text: #1a1916;
+    --text-muted: #7a7469;
+    --accent: #2a6b4a;
+    --accent-light: #e8f3ed;
+    --accent-hover: #235c3e;
+    --danger: #c0392b;
+    --danger-light: #fdf0ef;
+    --warning: #e07b39;
+    --warning-light: #fef4ec;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .header-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid #b8deca;
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  main {
+    flex: 1;
+    padding: 20px 16px;
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .controls-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .action-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #a83226; }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover:not(:disabled) { background: var(--border); color: var(--text); }
+  .btn .icon { font-size: 16px; line-height: 1; }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+  .rec-indicator {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--danger);
+    font-weight: 500;
+    padding: 10px 16px;
+    background: var(--danger-light);
+    border-radius: var(--radius-sm);
+    border: 1px solid #f5c2be;
+  }
+  .rec-indicator.visible { display: flex; }
+  .rec-dot {
+    width: 10px; height: 10px;
+    background: var(--danger);
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .rec-dot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--danger);
+    animation: pulse-ring 1.2s ease-out infinite;
+  }
+  #timer {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--danger);
+  }
+
+  .transcript-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 280px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .word-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+  }
+
+  .card-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    padding: 6px 10px;
+    font-size: 13px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.13s;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .icon-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .icon-btn:active { transform: scale(0.97); }
+  .icon-btn.success { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+  #transcript-box {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text);
+    min-height: 200px;
+    max-height: 420px;
+  }
+
+  .interim-text { color: var(--text-muted); font-style: italic; }
+
+  .placeholder {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 2;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .placeholder .hint { font-size: 12px; margin-top: 10px; color: #aaa; }
+
+  .segment { margin-bottom: 4px; }
+  .segment-time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #bbb;
+    margin-right: 6px;
+    user-select: none;
+  }
+
+  /* GAS環境用：コピーテキストエリア */
+  .copy-area-wrap {
+    padding: 0 18px 18px;
+    display: none;
+  }
+  .copy-area-wrap.visible { display: block; }
+  .copy-area {
+    width: 100%;
+    height: 120px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    background: var(--surface2);
+    color: var(--text);
+    resize: vertical;
+  }
+  .copy-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .warning-box {
+    background: var(--warning-light);
+    border: 1px solid #f0c090;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--warning);
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+  .warning-box.visible { display: flex; }
+
+  footer {
+    padding: 12px 16px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: transform 0.25s ease;
+    z-index: 9999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 500px) {
+    .action-row { flex-direction: column; }
+    .btn { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KSP</div>
+  <div class="header-title">音声文字起こし</div>
+  <div class="badge">Voice Transcriber</div>
+</header>
+
+<main>
+
+  <div class="controls-card">
+    <div class="action-row">
+      <button class="btn btn-primary" id="startBtn" onclick="startRecording()">
+        <span class="icon">🎙️</span> 録音開始
+      </button>
+      <button class="btn btn-danger" id="stopBtn" onclick="stopRecording()" disabled>
+        <span class="icon">⏹</span> 停止
+      </button>
+      <button class="btn btn-ghost" onclick="clearAll()">
+        <span class="icon">🗑️</span> クリア
+      </button>
+    </div>
+
+    <div style="margin-top: 12px;">
+      <div class="rec-indicator" id="recIndicator">
+        <div class="rec-dot"></div>
+        <span>録音中</span>
+        <span id="timer">00:00</span>
+      </div>
+    </div>
+
+    <div class="warning-box" id="warningBox">
+      ⚠️ マイクが使用できません。Google Chrome でアクセスし、マイクの使用を許可してください。
+    </div>
+  </div>
+
+  <div class="transcript-card">
+    <div class="card-header">
+      <div class="card-title">
+        📄 文字起こし結果
+        <span class="word-count" id="wordCount">0文字</span>
+      </div>
+      <div class="card-actions">
+        <button class="icon-btn" id="copyBtn" onclick="copyToClipboard()">📋 コピー</button>
+        <button class="icon-btn" onclick="downloadTxt()">💾 保存</button>
+      </div>
+    </div>
+
+    <div id="transcript-box">
+      <div class="placeholder" id="placeholder">
+        <div>🎙️ 「録音開始」を押してから話してください</div>
+        <div class="hint">Google Chrome 専用 ／ マイクの許可が必要です</div>
+        <div class="hint">コピーして Claude に貼り付け → 議事録・支援記録が作成できます</div>
+      </div>
+    </div>
+
+    <!-- GAS環境ではclipboard APIが制限される場合があるためテキストエリアも表示 -->
+    <div class="copy-area-wrap" id="copyAreaWrap">
+      <textarea class="copy-area" id="copyArea" readonly></textarea>
+      <div class="copy-hint">↑ テキストを全選択（Ctrl+A）してコピーしてください</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  カレイドスクエアパーク — 内部ツール ／ Web Speech API 使用（音声データはサーバーに送信されません）
+</footer>
+
+<div id="toast"></div>
+
+<script>
+  let recognition = null;
+  let isRecording = false;
+  let fullText = '';
+  let interimEl = null;
+  let timerInterval = null;
+  let timerSeconds = 0;
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function initRecognition() {
+    if (!SpeechRecognition) {
+      document.getElementById('warningBox').classList.add('visible');
+      return null;
+    }
+    const r = new SpeechRecognition();
+    r.lang = 'ja-JP';
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+
+    r.onresult = (event) => {
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) appendFinalText(t);
+        else interim += t;
+      }
+      updateInterim(interim);
+    };
+
+    r.onerror = (event) => {
+      if (event.error === 'not-allowed') {
+        document.getElementById('warningBox').classList.add('visible');
+        stopRecording();
+      }
+    };
+
+    r.onend = () => {
+      if (isRecording) {
+        setTimeout(() => {
+          if (isRecording) {
+            recognition = initRecognition();
+            if (recognition) {
+              try { recognition.start(); } catch(e) {}
+            }
+          }
+        }, 200);
+      }
+    };
+
+    return r;
+  }
+
+  function getTimestamp() {
+    const n = new Date();
+    return [n.getHours(), n.getMinutes(), n.getSeconds()]
+      .map(v => String(v).padStart(2,'0')).join(':');
+  }
+
+  function appendFinalText(text) {
+    const box = document.getElementById('transcript-box');
+    const ph = document.getElementById('placeholder');
+    if (ph) ph.remove();
+    if (interimEl) { interimEl.remove(); interimEl = null; }
+
+    fullText += text;
+    updateWordCount();
+    syncCopyArea();
+
+    const seg = document.createElement('div');
+    seg.className = 'segment';
+    seg.innerHTML = `<span class="segment-time">[${getTimestamp()}]</span>${escapeHtml(text)}`;
+    box.appendChild(seg);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateInterim(text) {
+    if (!text) { if (interimEl) { interimEl.remove(); interimEl = null; } return; }
+    const box = document.getElementById('transcript-box');
+    if (!interimEl) {
+      interimEl = document.createElement('div');
+      interimEl.className = 'interim-text';
+      box.appendChild(interimEl);
+    }
+    interimEl.textContent = text + '…';
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function updateWordCount() {
+    document.getElementById('wordCount').textContent = fullText.length + '文字';
+  }
+
+  function syncCopyArea() {
+    const date = new Date().toLocaleDateString('ja-JP');
+    const header = `文字起こし — ${date}\n${'─'.repeat(40)}\n\n`;
+    document.getElementById('copyArea').value = header + fullText;
+  }
+
+  function startTimer() {
+    timerSeconds = 0;
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      const m = String(Math.floor(timerSeconds/60)).padStart(2,'0');
+      const s = String(timerSeconds%60).padStart(2,'0');
+      document.getElementById('timer').textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function stopTimer() { clearInterval(timerInterval); }
+
+  function startRecording() {
+    if (!SpeechRecognition) {
+      document.getElementById('warningBox').classList.add('visible');
+      return;
+    }
+    recognition = initRecognition();
+    if (!recognition) return;
+    try {
+      recognition.start();
+      isRecording = true;
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('stopBtn').disabled = false;
+      document.getElementById('recIndicator').classList.add('visible');
+      document.getElementById('warningBox').classList.remove('visible');
+      startTimer();
+    } catch(e) { console.error(e); }
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    if (recognition) { recognition.stop(); recognition = null; }
+    if (interimEl) { interimEl.remove(); interimEl = null; }
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('stopBtn').disabled = true;
+    document.getElementById('recIndicator').classList.remove('visible');
+    stopTimer();
+  }
+
+  function clearAll() {
+    stopRecording();
+    fullText = '';
+    updateWordCount();
+    document.getElementById('copyAreaWrap').classList.remove('visible');
+    document.getElementById('copyArea').value = '';
+    document.getElementById('transcript-box').innerHTML = `
+      <div class="placeholder" id="placeholder">
+        <div>🎙️ 「録音開始」を押してから話してください</div>
+        <div class="hint">Google Chrome 専用 ／ マイクの許可が必要です</div>
+        <div class="hint">コピーして Claude に貼り付け → 議事録・支援記録が作成できます</div>
+      </div>`;
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '📋 コピー';
+    btn.classList.remove('success');
+  }
+
+  function copyToClipboard() {
+    if (!fullText.trim()) { showToast('テキストがありません'); return; }
+    syncCopyArea();
+
+    const date = new Date().toLocaleDateString('ja-JP');
+    const content = `文字起こし — ${date}\n${'─'.repeat(40)}\n\n` + fullText;
+
+    // まずnavigator.clipboard APIを試みる
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(content).then(() => {
+        markCopied();
+      }).catch(() => {
+        showCopyArea(); // 失敗したらテキストエリアを表示
+      });
+    } else {
+      showCopyArea(); // 非対応ならテキストエリアを表示
+    }
+  }
+
+  function showCopyArea() {
+    document.getElementById('copyAreaWrap').classList.add('visible');
+    const ta = document.getElementById('copyArea');
+    ta.select();
+    try {
+      document.execCommand('copy');
+      markCopied();
+    } catch(e) {
+      showToast('テキストエリアから手動でコピーしてください');
+    }
+  }
+
+  function markCopied() {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ コピー完了';
+    btn.classList.add('success');
+    showToast('クリップボードにコピーしました');
+    setTimeout(() => {
+      btn.textContent = '📋 コピー';
+      btn.classList.remove('success');
+    }, 2000);
+  }
+
+  function downloadTxt() {
+    if (!fullText.trim()) { showToast('テキストがありません'); return; }
+    const date = new Date().toISOString().slice(0,10);
+    const content = `文字起こし — ${new Date().toLocaleDateString('ja-JP')}\n${'─'.repeat(40)}\n\n` + fullText;
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ksp_transcript_${date}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('テキストを保存しました');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  if (!SpeechRecognition) {
+    document.getElementById('warningBox').classList.add('visible');
+    document.getElementById('startBtn').disabled = true;
+  }
+</script>
+</body>
+</html>
