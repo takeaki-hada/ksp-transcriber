@@ -12,9 +12,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="文字起こし">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
   :root {
+    /* 電波がない所でも待たされないよう、外部フォントは使わず端末の文字を使う */
+    --font: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', 'Roboto Mono', 'Consolas', monospace;
     --bg: #f5f4f0;
     --surface: #ffffff;
     --surface2: #f0ede8;
@@ -36,7 +37,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: 'Noto Sans JP', sans-serif;
+    font-family: var(--font);
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -75,7 +76,7 @@
 
   .badge {
     font-size: 11px;
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--mono);
     background: var(--accent-light);
     color: var(--accent);
     border: 1px solid #b8deca;
@@ -119,7 +120,7 @@
   }
   .field input {
     width: 100%;
-    font-family: 'Noto Sans JP', sans-serif;
+    font-family: var(--font);
     font-size: 15px;
     padding: 9px 11px;
     border: 1px solid var(--border);
@@ -149,7 +150,7 @@
     padding: 12px 20px;
     border-radius: var(--radius-sm);
     border: none;
-    font-family: 'Noto Sans JP', sans-serif;
+    font-family: var(--font);
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
@@ -219,7 +220,7 @@
     animation: pulse-ring 1.2s ease-out infinite;
   }
   #timer {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--mono);
     font-size: 13px;
     color: var(--danger);
   }
@@ -256,7 +257,7 @@
   }
 
   .word-count {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--mono);
     font-size: 11px;
     color: var(--text-muted);
     background: var(--surface2);
@@ -275,7 +276,7 @@
     border-radius: var(--radius-sm);
     cursor: pointer;
     color: var(--text-muted);
-    font-family: 'Noto Sans JP', sans-serif;
+    font-family: var(--font);
     transition: all 0.13s;
     white-space: nowrap;
     font-weight: 500;
@@ -311,7 +312,7 @@
 
   .segment { margin-bottom: 4px; }
   .segment-time {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--mono);
     font-size: 11px;
     color: #aaa;
     margin-right: 6px;
@@ -327,7 +328,7 @@
   .copy-area {
     width: 100%;
     height: 120px;
-    font-family: 'Noto Sans JP', sans-serif;
+    font-family: var(--font);
     font-size: 13px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -385,7 +386,52 @@
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
+
+  /* モードの選択 */
+  .mode-select { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .mode-card {
+    display: block; position: relative; cursor: pointer;
+    border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px 10px 38px; background: var(--surface); line-height: 1.5;
+  }
+  .mode-card input { position: absolute; left: 12px; top: 13px; width: 18px; height: 18px; accent-color: var(--accent); }
+  .mode-card .name { font-weight: 700; font-size: 14px; }
+  .mode-card .net { display: inline-block; font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 100px; margin-left: 4px; vertical-align: 1px; }
+  .net-on { background: var(--warning-light); color: var(--warning); border: 1px solid #f0c090; }
+  .net-off { background: var(--accent-light); color: var(--accent); border: 1px solid #b8deca; }
+  .mode-card .desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .mode-card:has(input:checked) { border-color: var(--accent); background: var(--accent-light); }
+  .mode-card:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+  [data-mode-only][hidden] { display: none !important; }
+
+  /* 録音の一覧 */
+  .list-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .list-body { padding: 8px 18px 16px; }
+  .rec-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
+  .rec-item:last-child { border-bottom: none; }
+  .rec-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rec-title { font-weight: 700; font-size: 14px; }
+  .rec-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .status { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 100px; white-space: nowrap; }
+  .status-todo { background: var(--warning-light); color: var(--warning); border: 1px solid #f0c090; }
+  .status-done { background: var(--accent-light); color: var(--accent); border: 1px solid #b8deca; }
+  .rec-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .rec-item audio { width: 100%; margin-top: 8px; }
+  .empty { font-size: 13px; color: var(--text-muted); padding: 12px 0; }
+  .list-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .list-foot .hint { font-size: 12px; color: var(--text-muted); }
+
+  /* あとで文字にする：進み具合 */
+  .later-card { display: none; background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+  .later-card.visible { display: block; }
+  .later-card h2 { font-size: 15px; margin-bottom: 8px; }
+  .later-card ul { font-size: 13px; line-height: 1.8; padding-left: 1.2em; margin-bottom: 12px; }
+  .progress { height: 10px; background: var(--surface2); border-radius: 100px; overflow: hidden; border: 1px solid var(--border); }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width 0.5s; }
+  .progress-text { font-size: 13px; color: var(--text-muted); margin: 8px 0 12px; font-family: var(--mono); }
+
   @media (max-width: 560px) {
+    .mode-select { grid-template-columns: 1fr; }
     header { padding: 12px 16px; }
     .badge { display: none; }
     .meta-grid { grid-template-columns: 1fr; }
@@ -405,7 +451,28 @@
 
 <main>
 
+  <div class="notice notice-warning" id="iosBrowserBox" style="margin-top:0">
+    <div>
+      <strong>⚠️ iPhone では Safari で開いてください。</strong><br>
+      いまのブラウザ（Chrome など）では、「その場で文字にする」が使えません。「録音だけ」は使えます。<br>
+      Safari で開くには：このページのアドレスをコピーして、Safari のアドレス欄に貼り付けます。
+    </div>
+  </div>
+
   <div class="controls-card">
+    <div class="mode-select" role="radiogroup" aria-label="使い方を選ぶ">
+      <label class="mode-card">
+        <input type="radio" name="mode" value="live" id="modeLive">
+        <span class="name">その場で文字にする</span><span class="net net-on" id="liveNetBadge">通信を使います</span>
+        <div class="desc" id="liveDesc">話しながら文字になります。Wi-Fi がない所ではモバイルデータを使います。</div>
+      </label>
+      <label class="mode-card">
+        <input type="radio" name="mode" value="record" id="modeRecord">
+        <span class="name">録音だけ</span><span class="net net-off">通信を使いません</span>
+        <div class="desc">音声をこの端末に保存します。あとで Wi-Fi のある所で文字にします。</div>
+      </label>
+    </div>
+
     <div class="meta-grid">
       <div class="field">
         <label for="meetingTitle">会議名</label>
@@ -415,10 +482,11 @@
         <label for="participants">参加者</label>
         <input id="participants" type="text" placeholder="例：羽田、山田、佐藤" autocomplete="off">
       </div>
-      <div class="meta-times" id="metaTimes"></div>
+      <div class="meta-times" id="metaTimes" data-mode-only="live"></div>
     </div>
 
-    <div class="action-row">
+    <!-- その場で文字にする -->
+    <div class="action-row" data-mode-only="live">
       <button class="btn btn-primary" id="startBtn" type="button">
         <span class="icon">🎙️</span> <span id="startLabel">録音開始</span>
       </button>
@@ -431,7 +499,17 @@
       </button>
     </div>
 
-    <div class="local-option" id="localOption">
+    <!-- 録音だけ -->
+    <div class="action-row" data-mode-only="record">
+      <button class="btn btn-primary" id="recStartBtn" type="button">
+        <span class="icon">⏺</span> 録音を始める
+      </button>
+      <button class="btn btn-danger" id="recStopBtn" type="button" disabled>
+        <span class="icon">⏹</span> 録音を止める
+      </button>
+    </div>
+
+    <div class="local-option" id="localOption" data-mode-only="live">
       <label><input type="checkbox" id="localToggle"> 端末内で処理する</label>
       <div class="note" id="localNote">音声を外に送らず、この端末の中で文字にします。</div>
     </div>
@@ -439,20 +517,54 @@
     <div style="margin-top: 12px;">
       <div class="rec-indicator" id="recIndicator">
         <div class="rec-dot"></div>
-        <span>録音中</span>
+        <span id="recLabel">録音中</span>
         <span id="timer">00:00</span>
-        <span class="sub">止めるまで自動で続けます</span>
+        <span class="sub" id="recSub">止めるまで自動で続けます</span>
       </div>
     </div>
 
     <div class="notice notice-info" id="restoreBox"></div>
 
     <div class="notice notice-warning" id="warningBox">
-      ⚠️ マイクが使えません。Google Chrome で開いて、マイクの使用を「許可」にしてください。
+      ⚠️ マイクが使えません。マイクの使用を「許可」にしてください。
     </div>
 
     <div class="notice notice-warning" id="iosStandaloneBox">
-      ⚠️ ホーム画面から開くと、iPhone では音声の文字起こしが使えないことがあります。お手数ですが、Safari で開いてください。（いままでの文字起こしは、この端末に残っています）
+      ⚠️ ホーム画面から開くと、iPhone では「その場で文字にする」が使えないことがあります。お手数ですが、Safari で開いてください。（いままでの文字起こしは、この端末に残っています）
+    </div>
+  </div>
+
+  <!-- あとで文字にする：処理中の画面 -->
+  <div class="later-card" id="laterCard">
+    <h2 id="laterTitle">📝 録音を文字にしています</h2>
+    <ul>
+      <li>録音を再生しながら文字にするので、<strong>録音と同じくらいの時間</strong>がかかります。</li>
+      <li>終わるまで、<strong>画面を閉じたり、スリープさせたりしないでください</strong>。ほかのタブやアプリに切り替えないでください。</li>
+      <li>文字にするときは通信を使います。Wi-Fi のある所で使ってください。</li>
+    </ul>
+    <div class="progress"><div id="laterBar"></div></div>
+    <div class="progress-text" id="laterText">準備しています…</div>
+    <button class="btn btn-danger" id="laterStopBtn" type="button"><span class="icon">⏹</span> 途中で止める</button>
+  </div>
+
+  <!-- 保存した録音 -->
+  <div class="list-card" id="recListCard">
+    <div class="card-header">
+      <div class="card-title">🎧 この端末に保存した録音 <span class="word-count" id="recCount">0件</span></div>
+    </div>
+    <div class="list-body">
+      <div id="recList"></div>
+      <div class="notice notice-warning" id="laterUnsupportedBox">
+        <div>
+          この端末では「あとで文字にする」ができません（Chromebook とパソコンの Chrome で使えます）。<br>
+          代わりの方法：「音声を保存」でファイルにして、Google ドライブなどで Chromebook に移し、Chromebook でこのアプリを開いて「音声ファイルを選んで文字にする」を押してください。
+        </div>
+      </div>
+      <div class="list-foot" id="fileFoot">
+        <button class="icon-btn" id="pickFileBtn" type="button">📂 音声ファイルを選んで文字にする</button>
+        <span class="hint">ほかの端末で録った音声も文字にできます</span>
+        <input type="file" id="fileInput" accept="audio/*,video/webm,.webm,.m4a,.mp4,.mp3,.wav,.ogg" hidden>
+      </div>
     </div>
   </div>
 
@@ -482,7 +594,7 @@
 
 <footer>
   カレイドスクエアパーク — 内部ツール<br>
-  <span id="privacyNote">音声は Google の音声認識で文字にしています（録音データはこのアプリには残りません）</span>
+  <span id="privacyNote"></span>
 </footer>
 
 <div id="toast"></div>
@@ -493,25 +605,45 @@
 
   // ───────── 設定 ─────────
   const STORAGE_KEY = 'ksp-transcriber:current';
+  const MODE_KEY = 'ksp-transcriber:mode';
   const LANG = 'ja-JP';
   const DEFAULT_TITLE = '会議';
-  const PRIVACY_CLOUD = '音声は Google の音声認識で文字にしています（録音データはこのアプリには残りません）';
-  const PRIVACY_LOCAL = '音声は外部に送らず、この端末の中で文字にしています';
+  const CHUNK_MS = 10000; // 録音を10秒ごとに端末へ書き込む
+  const NOTE = {
+    liveCloud: 'その場で文字にする：音声を Google の音声認識に送るので、通信を使います（録音データはこのアプリには残りません）',
+    liveLocal: 'その場で文字にする（端末内で処理）：通信を使いません。音声は外部に送らず、この端末の中で文字にしています',
+    record: '録音だけ：通信を使いません。音声はこの端末の中にだけ保存します',
+    later: 'あとで文字にする：音声を Google の音声認識に送るので、通信を使います'
+  };
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const $ = (id) => document.getElementById(id);
 
+  // ───────── 端末の見分け ─────────
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOSNotSafari = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|YaBrowser|DuckDuckGo|Line\/|FBAN|FBAV|Instagram|Brave/.test(ua);
+  // Android のタブレットは「PC版サイト」表示だと Linux と名乗るので、タッチ画面のある Linux（ChromeOS 以外）も Android とみなす
+  const isAndroid = /Android/i.test(ua) ||
+    (/X11; Linux|Linux x86_64/.test(ua) && !/CrOS/.test(ua) && navigator.maxTouchPoints > 0);
+  const chromeVersion = parseInt((ua.match(/Chrom(?:e|ium)\/(\d+)/) || [])[1] || '0', 10);
   const isStandalone = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  // 「その場で文字にする」が使えるか（iPhone の Safari 以外は、あっても動かない）
+  const liveSupported = !!SR && !isIOSNotSafari;
+  // 「あとで文字にする」（音声トラックを音声認識に渡す）が使えるか
+  // Chrome 135 以降のパソコン・Chromebook だけ。Android の Chrome と iPhone は未対応。
+  const laterSupported = !!SR && !isIOS && !isAndroid && chromeVersion >= 135 &&
+    !!window.AudioContext && typeof AudioContext.prototype.createMediaStreamDestination === 'function';
+  const recordSupported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && window.indexedDB);
 
-  // ───────── 状態（localStorage に保存する分） ─────────
+  // ───────── 文字起こしの状態（localStorage に保存） ─────────
   // segments: [{ t: ISO文字列, text: 文字 }]
   let state = newState();
+  let mode = 'live';
 
   function newState() {
-    return { title: '', participants: '', startedAt: null, endedAt: null, segments: [], local: false };
+    return { title: '', participants: '', startedAt: null, endedAt: null, segments: [], local: false, method: 'live', sourceRecId: null };
   }
 
   function persist() {
@@ -532,7 +664,60 @@
     } catch (e) { return null; }
   }
 
-  // ───────── 録音まわり ─────────
+  // ───────── 録音の保存先（IndexedDB） ─────────
+  // recordings: { id, title, participants, startedAt, endedAt, mimeType, durationSec, interrupted, transcribedAt }
+  // chunks:     { recId, seq, blob }
+  let dbPromise = null;
+  function db() {
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open('ksp-transcriber', 1);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          d.createObjectStore('recordings', { keyPath: 'id' });
+          const c = d.createObjectStore('chunks', { keyPath: ['recId', 'seq'] });
+          c.createIndex('recId', 'recId');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    return dbPromise;
+  }
+  function idb(store, modeRW, fn) {
+    return db().then((d) => new Promise((resolve, reject) => {
+      const tx = d.transaction(store, modeRW);
+      let result;
+      Promise.resolve(fn(tx)).then((r) => { result = r; });
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    }));
+  }
+  const reqP = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+
+  const putRec = (rec) => idb('recordings', 'readwrite', (tx) => { tx.objectStore('recordings').put(rec); });
+  const getRec = (id) => idb('recordings', 'readonly', (tx) => reqP(tx.objectStore('recordings').get(id)));
+  const allRecs = () => idb('recordings', 'readonly', (tx) => reqP(tx.objectStore('recordings').getAll()));
+  const putChunk = (recId, seq, blob) => idb('chunks', 'readwrite', (tx) => { tx.objectStore('chunks').put({ recId, seq, blob }); });
+  async function recBlob(rec) {
+    const chunks = await idb('chunks', 'readonly', (tx) => reqP(tx.objectStore('chunks').index('recId').getAll(rec.id)));
+    chunks.sort((a, b) => a.seq - b.seq);
+    return new Blob(chunks.map((c) => c.blob), { type: rec.mimeType || 'audio/webm' });
+  }
+  async function deleteRecording(id) {
+    await idb(['recordings', 'chunks'], 'readwrite', (tx) => {
+      tx.objectStore('recordings').delete(id);
+      const idx = tx.objectStore('chunks').index('recId');
+      const cur = idx.openKeyCursor(IDBKeyRange.only(id));
+      cur.onsuccess = () => {
+        const c = cur.result;
+        if (c) { tx.objectStore('chunks').delete(c.primaryKey); c.continue(); }
+      };
+    });
+  }
+
+  // ───────── その場で文字にする ─────────
   let recognition = null;
   let isRecording = false;   // 利用者が「録音中」にしているか（停止を押すまで true）
   let isRunning = false;     // 音声認識がいま動いているか
@@ -561,7 +746,7 @@
       let interim = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const t = event.results[i][0].transcript;
-        if (event.results[i].isFinal) addSegment(t);
+        if (event.results[i].isFinal) addSegment(t, new Date());
         else interim += t;
       }
       updateInterim(interim);
@@ -613,8 +798,9 @@
   }
 
   function startRecording() {
-    if (!SR) {
-      if (isIOS && isStandalone) $('iosStandaloneBox').classList.add('visible');
+    if (!liveSupported) {
+      if (isIOSNotSafari) $('iosBrowserBox').classList.add('visible');
+      else if (isIOS && isStandalone) $('iosStandaloneBox').classList.add('visible');
       else $('warningBox').classList.add('visible');
       return;
     }
@@ -623,8 +809,14 @@
       showToast('端末内で処理するための準備をしています。終わったら、もう一度「録音開始」を押してください');
       return;
     }
+    if (state.method === 'later' && state.segments.length > 0) {
+      const ok = window.confirm('いま画面にあるのは、録音から文字にしたものです。\nこれを消して、新しく録音を始めますか？\n\n必要なら、先に「mdで保存」をしてください。');
+      if (!ok) return;
+      resetTranscript();
+    }
     isRecording = true;
     failCount = 0;
+    state.method = 'live';
     if (!state.startedAt) state.startedAt = new Date().toISOString();
     state.endedAt = null;
     persist();
@@ -633,12 +825,13 @@
     $('startBtn').disabled = true;
     $('stopBtn').disabled = false;
     $('localToggle').disabled = true;
-    $('recIndicator').classList.add('visible');
+    showIndicator('録音中', '止めるまで自動で続けます');
     $('warningBox').classList.remove('visible');
     $('restoreBox').classList.remove('visible');
     startTimer();
     requestWakeLock();
     renderMetaTimes();
+    updateBusy();
   }
 
   function stopRecording() {
@@ -652,22 +845,455 @@
       state.endedAt = new Date().toISOString();
       persist();
     }
-    $('startBtn').disabled = !SR;
+    $('startBtn').disabled = !liveSupported;
     $('stopBtn').disabled = true;
     $('localToggle').disabled = false;
-    $('recIndicator').classList.remove('visible');
+    hideIndicator();
     stopTimer();
     releaseWakeLock();
     updateStartLabel();
     renderMetaTimes();
+    updateBusy();
+  }
+
+  // ───────── 録音だけ（MediaRecorder → IndexedDB） ─────────
+  let mediaRecorder = null;
+  let recStream = null;
+  let currentRec = null;
+  let chunkSeq = 0;
+  let chunkWrites = Promise.resolve();
+
+  function pickMimeType() {
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (const t of types) { try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (e) {} }
+    return '';
+  }
+
+  async function startRecordOnly() {
+    if (!recordSupported) { showToast('この端末では録音できません'); return; }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      $('warningBox').classList.add('visible');
+      return;
+    }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+    const mimeType = pickMimeType();
+    try {
+      mediaRecorder = new MediaRecorder(recStream, mimeType ? { mimeType, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+    } catch (e) {
+      mediaRecorder = new MediaRecorder(recStream);
+    }
+    const now = new Date().toISOString();
+    currentRec = {
+      id: 'rec-' + Date.now(),
+      title: $('meetingTitle').value.trim(),
+      participants: $('participants').value.trim(),
+      startedAt: now, endedAt: null, lastChunkAt: now,
+      mimeType: (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';')[0] || 'audio/webm',
+      durationSec: 0, interrupted: false, transcribedAt: null
+    };
+    chunkSeq = 0;
+    await putRec(currentRec);
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (!e.data || e.data.size === 0 || !currentRec) return;
+      const rec = currentRec;
+      const seq = chunkSeq++;
+      rec.lastChunkAt = new Date().toISOString();
+      rec.durationSec = Math.round((Date.parse(rec.lastChunkAt) - Date.parse(rec.startedAt)) / 1000);
+      chunkWrites = chunkWrites.then(() => putChunk(rec.id, seq, e.data)).then(() => putRec(rec))
+        .catch(() => showToast('この端末に保存できませんでした。空き容量を確かめてください'));
+    };
+    mediaRecorder.onstop = finishRecordOnly;
+    mediaRecorder.onerror = () => stopRecordOnly();
+    recStream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => stopRecordOnly()));
+
+    mediaRecorder.start(CHUNK_MS);
+    $('recStartBtn').disabled = true;
+    $('recStopBtn').disabled = false;
+    showIndicator('録音中（通信なし）', '画面を閉じずに置いておいてください');
+    startTimer();
+    requestWakeLock();
+    updateBusy();
+  }
+
+  function stopRecordOnly() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.stop(); } catch (e) { finishRecordOnly(); }
+    }
+  }
+
+  async function finishRecordOnly() {
+    const rec = currentRec;
+    if (recStream) recStream.getTracks().forEach((t) => t.stop());
+    recStream = null;
+    mediaRecorder = null;
+    currentRec = null;
+    $('recStartBtn').disabled = !recordSupported;
+    $('recStopBtn').disabled = true;
+    hideIndicator();
+    stopTimer();
+    releaseWakeLock();
+    updateBusy();
+    if (!rec) return;
+    await chunkWrites;
+    if (chunkSeq === 0) {
+      // 音が1つも記録されなかった（マイクが動いていなかったなど）
+      await deleteRecording(rec.id);
+      await renderRecList();
+      showToast('録音できませんでした。マイクを確かめて、もう一度お試しください');
+      return;
+    }
+    rec.endedAt = new Date().toISOString();
+    rec.durationSec = Math.round((Date.parse(rec.endedAt) - Date.parse(rec.startedAt)) / 1000);
+    rec.title = $('meetingTitle').value.trim() || rec.title;
+    rec.participants = $('participants').value.trim() || rec.participants;
+    await putRec(rec);
+    await renderRecList();
+    showToast('録音を保存しました（この端末の中）');
+  }
+
+  // 録音中に画面を閉じた録音を、開き直したときに「途中まで」として整える
+  async function repairInterrupted() {
+    const recs = await allRecs();
+    for (const r of recs) {
+      if (!r.endedAt) {
+        r.endedAt = r.lastChunkAt || r.startedAt;
+        r.durationSec = Math.round((Date.parse(r.endedAt) - Date.parse(r.startedAt)) / 1000);
+        r.interrupted = true;
+        await putRec(r);
+      }
+    }
+  }
+
+  // ───────── 録音の一覧 ─────────
+  function fmtDuration(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+    if (h) return `${h}時間${m}分`;
+    if (m) return `${m}分${s ? s + '秒' : ''}`;
+    return `${s}秒`;
+  }
+
+  function extFor(mime) {
+    if (/mp4|m4a|aac/.test(mime)) return 'm4a';
+    if (/ogg/.test(mime)) return 'ogg';
+    if (/wav/.test(mime)) return 'wav';
+    if (/mpeg|mp3/.test(mime)) return 'mp3';
+    return 'webm';
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  async function renderRecList() {
+    if (!recordSupported) { $('recListCard').hidden = !laterSupported; $('recList').innerHTML = ''; return; }
+    let recs = [];
+    try { recs = await allRecs(); } catch (e) {}
+    recs.sort((a, b) => (b.startedAt || '').localeCompare(a.startedAt || ''));
+    const list = $('recList');
+    list.innerHTML = '';
+    $('recCount').textContent = recs.length + '件';
+    const shown = recs.filter((r) => !currentRec || r.id !== currentRec.id);
+    if (shown.length === 0) {
+      list.appendChild(el('div', 'empty', '保存した録音はありません。「録音だけ」で録ると、ここに出ます。'));
+    }
+    for (const r of shown) {
+      const item = el('div', 'rec-item');
+      const head = el('div', 'rec-head');
+      head.appendChild(el('span', 'rec-title', r.title || DEFAULT_TITLE));
+      head.appendChild(r.transcribedAt
+        ? el('span', 'status status-done', '文字にした')
+        : el('span', 'status status-todo', 'まだ文字にしていない'));
+      item.appendChild(head);
+      const sub = `録った日：${formatDate(r.startedAt)} ${hhmm(r.startedAt)}〜${hhmm(r.endedAt || r.startedAt)}（${fmtDuration(r.durationSec)}）` +
+        (r.interrupted ? '　※途中で画面が閉じたため、そこまでの録音です' : '') +
+        (r.participants ? `　参加者：${r.participants}` : '');
+      item.appendChild(el('div', 'rec-sub', sub));
+
+      const actions = el('div', 'rec-actions');
+      const play = el('button', 'icon-btn', '▶ 聞く');
+      play.type = 'button';
+      play.onclick = async () => {
+        const old = item.querySelector('audio');
+        if (old) { URL.revokeObjectURL(old.src); old.remove(); play.textContent = '▶ 聞く'; return; }
+        const a = document.createElement('audio');
+        a.controls = true;
+        a.src = URL.createObjectURL(await recBlob(r));
+        item.appendChild(a);
+        a.play().catch(() => {});
+        play.textContent = '✕ 閉じる';
+      };
+      const dl = el('button', 'icon-btn', '💾 音声を保存');
+      dl.type = 'button';
+      dl.onclick = async () => {
+        const blob = await recBlob(r);
+        downloadBlob(blob, buildFileName(r.title, r.startedAt, '_録音', extFor(r.mimeType)));
+      };
+      const later = el('button', 'icon-btn main', '📝 あとで文字にする');
+      later.type = 'button';
+      later.disabled = !laterSupported;
+      later.dataset.busy = '1';
+      later.onclick = () => transcribeRecording(r.id);
+      const del = el('button', 'icon-btn', '🗑 消す');
+      del.type = 'button';
+      del.dataset.busy = '1';
+      del.onclick = async () => {
+        const msg = r.transcribedAt
+          ? `「${r.title || DEFAULT_TITLE}」の録音を消しますか？\n\n消したものは元に戻せません。`
+          : `「${r.title || DEFAULT_TITLE}」の録音は、まだ文字にしていません。\n本当に消しますか？\n\n消したものは元に戻せません。必要なら、先に「音声を保存」をしてください。`;
+        if (!window.confirm(msg)) return;
+        await deleteRecording(r.id);
+        await renderRecList();
+        showToast('録音を消しました');
+      };
+      actions.append(play, dl);
+      if (laterSupported) actions.append(later);
+      actions.append(del);
+      item.appendChild(actions);
+      list.appendChild(item);
+    }
+    updateBusy();
+  }
+
+  // ───────── あとで文字にする（音声を再生して SpeechRecognition.start(audioTrack) に渡す） ─────────
+  let later = null; // 実行中の情報
+
+  async function transcribeRecording(id) {
+    const rec = await getRec(id);
+    if (!rec) { showToast('録音が見つかりませんでした'); await renderRecList(); return; }
+    const blob = await recBlob(rec);
+    runLater({ blob, title: rec.title, participants: rec.participants, startedAt: rec.startedAt, durationSec: rec.durationSec, recId: rec.id });
+  }
+
+  async function transcribeFile(file) {
+    const dur = await probeDuration(file);
+    // 録り始めの時刻は分からないので、ファイルの日時（ふつうは録り終わり）から長さを引いて目安にする
+    const end = file.lastModified || Date.now();
+    const startedAt = new Date(end - (dur || 0) * 1000).toISOString();
+    const title = $('meetingTitle').value.trim() || file.name.replace(/\.[^.]+$/, '').replace(/_\d{8}_\d{4}(_録音)?$/, '');
+    runLater({ blob: file, title, participants: $('participants').value.trim(), startedAt, durationSec: dur, recId: null, fromFile: true });
+  }
+
+  function probeDuration(blob) {
+    return new Promise((resolve) => {
+      const a = document.createElement('audio');
+      const url = URL.createObjectURL(blob);
+      let done = false;
+      const finish = (v) => { if (done) return; done = true; URL.revokeObjectURL(url); resolve(v && isFinite(v) ? v : null); };
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => {
+        if (isFinite(a.duration)) finish(a.duration);
+        else { a.ondurationchange = () => { if (isFinite(a.duration)) finish(a.duration); }; a.currentTime = 1e7; }
+      };
+      a.onerror = () => finish(null);
+      setTimeout(() => finish(null), 8000);
+      a.src = url;
+    });
+  }
+
+  async function runLater(job) {
+    if (!laterSupported) { $('laterUnsupportedBox').classList.add('visible'); return; }
+    if (busy()) { showToast('ほかの作業が終わってから押してください'); return; }
+    if (state.segments.length > 0) {
+      const ok = window.confirm('いま画面にある文字起こしは消えて、録音から文字にしたものに置きかわります。\nよろしいですか？\n\n必要なら、先に「mdで保存」をしてください。');
+      if (!ok) return;
+    }
+    resetTranscript();
+    state.title = job.title || '';
+    state.participants = job.participants || '';
+    state.startedAt = job.startedAt;
+    state.endedAt = job.durationSec ? new Date(Date.parse(job.startedAt) + job.durationSec * 1000).toISOString() : null;
+    state.method = 'later';
+    state.sourceRecId = job.recId;
+    state.local = false;
+    persist();
+    renderAll();
+
+    const url = URL.createObjectURL(job.blob);
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.src = url;
+    const ctx = new AudioContext();
+    const source = ctx.createMediaElementSource(audio);
+    const dest = ctx.createMediaStreamDestination();
+    source.connect(dest); // スピーカーには出さない
+    const track = dest.stream.getAudioTracks()[0];
+    const startMs = Date.parse(job.startedAt);
+
+    later = { job, audio, ctx, url, track, recog: null, ended: false, stopped: false, fails: 0, duration: job.durationSec || null, tick: null, gotResult: false };
+    $('laterCard').classList.add('visible');
+    $('laterTitle').textContent = `📝「${job.title || DEFAULT_TITLE}」を文字にしています`;
+    $('laterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestWakeLock();
+    updateBusy();
+    updatePrivacyNote();
+
+    audio.addEventListener('durationchange', () => { if (isFinite(audio.duration)) later && (later.duration = audio.duration); });
+    audio.addEventListener('ended', () => {
+      if (!later) return;
+      later.ended = true;
+      // 最後の言葉が確定するのを少し待ってから止める
+      setTimeout(() => { if (later && later.recog) try { later.recog.stop(); } catch (e) {} }, 2000);
+    });
+    later.tick = setInterval(updateLaterProgress, 1000);
+
+    const startRecog = () => {
+      if (!later || later.stopped || later.ended) { finishLater(); return; }
+      const r = new SR();
+      r.lang = LANG;
+      r.continuous = true;
+      r.interimResults = true;
+      r.onstart = () => {
+        // 音声認識が動き出してから再生する（聞き逃しを防ぐ）
+        if (later && !later.ended && !later.stopped) { ctx.resume(); audio.play().catch(() => {}); }
+      };
+      r.onresult = (event) => {
+        if (!later) return;
+        later.fails = 0;
+        later.gotResult = true;
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) addSegment(t, new Date(startMs + audio.currentTime * 1000));
+          else interim += t;
+        }
+        updateInterim(interim);
+      };
+      r.onerror = (event) => {
+        if (!later) return;
+        const err = event.error;
+        if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+          later.fatal = err;
+          later.stopped = true;
+          return;
+        }
+        if (err === 'network') showToast('通信がつながりません。Wi-Fi を確かめてください。つながると続きから再開します');
+        if (err !== 'no-speech') later.fails++;
+      };
+      r.onend = () => {
+        if (!later) return;
+        later.recog = null;
+        if (later.ended || later.stopped) { finishLater(); return; }
+        // 途中で切れたときは再生を止めて、音声認識を立ち上げ直してから続きを再生する
+        audio.pause();
+        setTimeout(startRecog, Math.min(250 * Math.pow(2, later.fails), 8000));
+      };
+      later.recog = r;
+      try {
+        r.start(track);
+      } catch (e) {
+        later.recog = null;
+        later.fatal = 'start-failed';
+        later.stopped = true;
+        finishLater();
+      }
+    };
+    startRecog();
+  }
+
+  function updateLaterProgress() {
+    if (!later) return;
+    const cur = later.audio.currentTime || 0;
+    const dur = later.duration;
+    if (dur) {
+      const pct = Math.min(100, (cur / dur) * 100);
+      $('laterBar').style.width = pct.toFixed(1) + '%';
+      const left = Math.max(0, dur - cur);
+      $('laterText').textContent = `${fmtDuration(cur)} ／ ${fmtDuration(dur)}　残り約${Math.max(1, Math.ceil(left / 60))}分`;
+    } else {
+      $('laterText').textContent = `${fmtDuration(cur)} まで文字にしました`;
+    }
+  }
+
+  async function finishLater() {
+    const L = later;
+    if (!L || L.finishing) return;
+    L.finishing = true;
+    clearInterval(L.tick);
+    try { L.audio.pause(); } catch (e) {}
+    try { await L.ctx.close(); } catch (e) {}
+    URL.revokeObjectURL(L.url);
+    later = null;
+    removeInterim();
+    $('laterCard').classList.remove('visible');
+    $('laterBar').style.width = '0';
+    releaseWakeLock();
+    updateBusy();
+    updatePrivacyNote();
+    renderMetaTimes();
+
+    if (L.fatal) {
+      if (L.fatal === 'start-failed' || L.fatal === 'audio-capture') $('laterUnsupportedBox').classList.add('visible');
+      showToast('この端末では、録音から文字にできませんでした');
+      return;
+    }
+    if (!L.ended) {
+      showToast('途中で止めました。ここまでの文字は画面に残っています');
+      return;
+    }
+    if (state.segments.length === 0) {
+      showToast('文字にできる声が見つかりませんでした');
+      return;
+    }
+    if (L.job.recId) {
+      const rec = await getRec(L.job.recId);
+      if (rec) { rec.transcribedAt = new Date().toISOString(); await putRec(rec); }
+      await renderRecList();
+    }
+    // できあがった md を保存し、そのあと録音を消すか確かめる
+    saveMd();
+  }
+
+  // ───────── 共通：表示 ─────────
+  function busy() { return isRecording || !!mediaRecorder || !!later; }
+
+  function updateBusy() {
+    const b = busy();
+    $('modeLive').disabled = b || !liveSupported;
+    $('modeRecord').disabled = b || !recordSupported;
+    $('newBtn').disabled = b;
+    $('pickFileBtn').disabled = b || !laterSupported;
+    if (!isRecording) $('startBtn').disabled = b || !liveSupported;
+    if (!mediaRecorder) $('recStartBtn').disabled = b || !recordSupported;
+    document.querySelectorAll('#recList [data-busy]').forEach((btn) => {
+      btn.disabled = b || (btn.textContent.includes('文字にする') && !laterSupported);
+    });
+  }
+
+  function showIndicator(label, sub) {
+    $('recLabel').textContent = label;
+    $('recSub').textContent = sub;
+    $('recIndicator').classList.add('visible');
+  }
+  function hideIndicator() { $('recIndicator').classList.remove('visible'); }
+
+  function applyMode() {
+    document.querySelectorAll('[data-mode-only]').forEach((e) => { e.hidden = e.dataset.modeOnly !== mode; });
+    $('modeLive').checked = mode === 'live';
+    $('modeRecord').checked = mode === 'record';
+    if (mode === 'live' && localStatus !== 'unavailable') $('localOption').classList.add('visible');
+    updatePrivacyNote();
+  }
+
+  function setMode(m) {
+    if (busy()) return;
+    mode = m;
+    try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+    applyMode();
   }
 
   // 画面が戻ったとき：止まっていたら再開し、画面を消さない設定もやり直す
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && isRecording) {
-      if (!isRunning) { failCount = 0; scheduleRestart(); }
-      requestWakeLock();
-    }
+    if (document.visibilityState !== 'visible') return;
+    if (isRecording && !isRunning) { failCount = 0; scheduleRestart(); }
+    if (busy()) requestWakeLock();
   });
 
   async function requestWakeLock() {
@@ -679,19 +1305,19 @@
     } catch (e) { /* 使えない端末では何もしない */ }
   }
   function releaseWakeLock() {
+    if (busy()) return;
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   }
 
-  // ───────── 表示 ─────────
   function hhmm(iso) {
     const d = new Date(iso);
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
-  function addSegment(text) {
+  function addSegment(text, when) {
     text = text.trim();
     if (!text) { removeInterim(); return; }
-    const seg = { t: new Date().toISOString(), text };
+    const seg = { t: when.toISOString(), text };
     state.segments.push(seg);
     persist();
     removeInterim();
@@ -721,9 +1347,9 @@
     if (state.segments.length === 0) {
       box.innerHTML = `
         <div class="placeholder" id="placeholder">
-          <div>🎙️ 「録音開始」を押してから話してください</div>
+          <div>🎙️ 上で使い方を選んで、録音を始めてください</div>
           <div class="hint">マイクの使用を「許可」にしてください</div>
-          <div class="hint">終わったら「mdで保存」または「共有」で Claude に渡せます</div>
+          <div class="hint">文字にしたら「mdで保存」または「共有」で Claude に渡せます</div>
         </div>`;
     } else {
       state.segments.forEach(renderSegment);
@@ -735,6 +1361,17 @@
     updateStartLabel();
     updatePrivacyNote();
     renderMetaTimes();
+  }
+
+  function resetTranscript() {
+    const keepLocal = state.local;
+    state = newState();
+    state.local = keepLocal;
+    persist();
+    $('copyAreaWrap').classList.remove('visible');
+    $('copyArea').value = '';
+    $('restoreBox').classList.remove('visible');
+    renderAll();
   }
 
   function updateInterim(text) {
@@ -761,7 +1398,7 @@
   }
 
   function updateStartLabel() {
-    $('startLabel').textContent = state.segments.length > 0 ? '続きを録音' : '録音開始';
+    $('startLabel').textContent = (state.segments.length > 0 && state.method === 'live') ? '続きを録音' : '録音開始';
   }
 
   function renderMetaTimes() {
@@ -773,7 +1410,17 @@
   }
 
   function updatePrivacyNote() {
-    $('privacyNote').textContent = (state.local && localSupported) ? PRIVACY_LOCAL : PRIVACY_CLOUD;
+    let text;
+    if (later) text = NOTE.later;
+    else if (mode === 'record') text = NOTE.record;
+    else text = (state.local && localSupported) ? NOTE.liveLocal : NOTE.liveCloud;
+    $('privacyNote').textContent = text;
+    const localOn = state.local && localSupported && localStatus === 'available';
+    $('liveNetBadge').textContent = localOn ? '通信を使いません' : '通信を使います';
+    $('liveNetBadge').className = 'net ' + (localOn ? 'net-off' : 'net-on');
+    $('liveDesc').textContent = localOn
+      ? '話しながら文字になります。端末内で処理するので、通信を使いません。'
+      : '話しながら文字になります。Wi-Fi がない所ではモバイルデータを使います。';
   }
 
   function startTimer() {
@@ -803,6 +1450,11 @@
     return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${w}）`;
   }
 
+  function methodLabel() {
+    if (state.method === 'later') return 'ブラウザの音声認識（Google）・録音からあとで文字にした';
+    return state.local && localSupported ? 'ブラウザの音声認識（端末内で処理）' : 'ブラウザの音声認識（Google）';
+  }
+
   function buildMarkdown() {
     const title = state.title.trim() || DEFAULT_TITLE;
     const start = state.startedAt || (state.segments[0] && state.segments[0].t) || new Date().toISOString();
@@ -815,7 +1467,7 @@
       `- 開始時刻：${hhmm(start)}`,
       `- 終了時刻：${hhmm(end)}${isRecording ? '（録音中に保存）' : ''}`,
       `- 参加者：${state.participants.trim() || '（未記入）'}`,
-      `- 文字起こしの方法：${state.local && localSupported ? 'ブラウザの音声認識（端末内で処理）' : 'ブラウザの音声認識（Google）'}`,
+      `- 文字起こしの方法：${methodLabel()}`,
       '',
       '---',
       '',
@@ -829,36 +1481,60 @@
     return lines.join('\n');
   }
 
-  function buildFileName() {
-    const raw = state.title.trim() || DEFAULT_TITLE;
+  function buildFileName(rawTitle, startIso, suffix, ext) {
+    const raw = (rawTitle || '').trim() || DEFAULT_TITLE;
     // 日本語（ひらがな・カタカナ・漢字）・英数字・_ - . だけ残し、ほかは _ にする
     let name = raw.replace(/[^\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー々〆A-Za-z0-9０-９Ａ-Ｚａ-ｚ_\-.]/gu, '_')
       .replace(/_+/g, '_')
       .replace(/^[_.]+|[_.]+$/g, '');
     if (!name) name = DEFAULT_TITLE;
     name = Array.from(name).slice(0, 40).join('');
-    const d = new Date(state.startedAt || Date.now());
+    const d = new Date(startIso || Date.now());
     const p = (v) => String(v).padStart(2, '0');
-    return `${name}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.md`;
+    return `${name}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${suffix || ''}.${ext}`;
   }
+  const mdFileName = () => buildFileName(state.title, state.startedAt, '', 'md');
 
   function hasText() {
     if (state.segments.length === 0) { showToast('まだ文字起こしがありません'); return false; }
     return true;
   }
 
-  function saveMd() {
-    if (!hasText()) return;
-    const blob = new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' });
+  function downloadBlob(blob, name) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = buildFileName();
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    showToast('「' + a.download + '」を保存しました');
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  function saveMd() {
+    if (!hasText()) return;
+    const name = mdFileName();
+    downloadBlob(new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' }), name);
+    showToast('「' + name + '」を保存しました');
+    askDeleteSource();
+  }
+
+  // 録音から文字にした md を保存したら、元の録音を消すか確かめる
+  async function askDeleteSource() {
+    const id = state.sourceRecId;
+    if (!id) return;
+    const rec = await getRec(id).catch(() => null);
+    if (!rec) return;
+    // 保存の画面が出るのを待ってから聞く
+    setTimeout(async () => {
+      const ok = window.confirm(`md を保存しました。\n\nこの録音（「${rec.title || DEFAULT_TITLE}」${formatDate(rec.startedAt)} ${hhmm(rec.startedAt)}〜）を、この端末から消しますか？\n\n消したものは元に戻せません。md がきちんと保存できたか確かめてから「OK」を押してください。`);
+      if (!ok) { showToast('録音は残しました。一覧から、あとで消せます'); return; }
+      await deleteRecording(id);
+      state.sourceRecId = null;
+      persist();
+      await renderRecList();
+      showToast('録音を消しました');
+    }, 800);
   }
 
   // ───────── 共有（Web Share API） ─────────
@@ -877,7 +1553,7 @@
 
   async function shareMd() {
     if (!hasText()) return;
-    const name = buildFileName();
+    const name = mdFileName();
     const file = new File([buildMarkdown()], name, { type: shareType });
     try {
       await navigator.share({ files: [file], title: name });
@@ -926,20 +1602,13 @@
       if (!ok) return;
     }
     stopRecording();
-    const keepLocal = state.local;
-    state = newState();
-    state.local = keepLocal;
-    persist();
-    $('copyAreaWrap').classList.remove('visible');
-    $('copyArea').value = '';
-    $('restoreBox').classList.remove('visible');
-    renderAll();
+    resetTranscript();
     showToast('新しい会議を始められます');
   }
 
   // ───────── 端末内で処理（processLocally） ─────────
   async function checkLocal() {
-    if (!localSupported) return;
+    if (!localSupported || !liveSupported) return;
     try {
       localStatus = await SR.available({ langs: [LANG], processLocally: true });
     } catch (e) {
@@ -949,9 +1618,10 @@
       if (state.local) { state.local = false; persist(); updatePrivacyNote(); }
       return;
     }
-    $('localOption').classList.add('visible');
+    if (mode === 'live') $('localOption').classList.add('visible');
     $('localToggle').checked = !!state.local;
     updateLocalNote();
+    updatePrivacyNote();
   }
 
   function updateLocalNote() {
@@ -982,6 +1652,7 @@
       localStatus = 'unavailable';
     }
     updateLocalNote();
+    updatePrivacyNote();
     if (localStatus === 'available') showToast('準備ができました。端末内で文字にします');
     else if (localStatus !== 'downloading') {
       state.local = false;
@@ -999,31 +1670,71 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
   }
 
-  // 録音中に閉じようとしたら一言たずねる（内容は保存済みなので消えません）
+  // 録音中・文字にしている途中に閉じようとしたら一言たずねる
   window.addEventListener('beforeunload', (e) => {
-    if (isRecording) { e.preventDefault(); e.returnValue = ''; }
+    if (busy()) { e.preventDefault(); e.returnValue = ''; }
   });
 
   // ───────── はじめに ─────────
-  function init() {
+  async function init() {
     const saved = loadSaved();
     if (saved) state = saved;
+
+    let savedMode = null;
+    try { savedMode = localStorage.getItem(MODE_KEY); } catch (e) {}
+    mode = (savedMode === 'record' || savedMode === 'live') ? savedMode : 'live';
+    if (!liveSupported && recordSupported) mode = 'record';
+    if (!recordSupported) mode = 'live';
+
     renderAll();
+    applyMode();
 
     if (saved && saved.segments.length > 0) {
       const box = $('restoreBox');
-      box.textContent = `🔁 前回の文字起こし（${saved.segments.length}件、${formatDate(saved.startedAt || saved.segments[0].t)} ${hhmm(saved.startedAt || saved.segments[0].t)}〜）を戻しました。「続きを録音」で続けられます。別の会議なら「新しい会議を始める」を押してください。`;
+      const first = saved.startedAt || saved.segments[0].t;
+      box.textContent = `🔁 前回の文字起こし（${saved.segments.length}件、${formatDate(first)} ${hhmm(first)}〜）を戻しました。` +
+        (saved.method === 'later' ? '必要なら「mdで保存」をしてください。' : '「続きを録音」で続けられます。') +
+        '別の会議なら「新しい会議を始める」を押してください。';
       box.classList.add('visible');
     }
 
+    if (isIOSNotSafari) $('iosBrowserBox').classList.add('visible');
+    if (!liveSupported) {
+      $('startBtn').disabled = true;
+      if (!isIOSNotSafari) {
+        if (isIOS && isStandalone) $('iosStandaloneBox').classList.add('visible');
+        else if (!recordSupported) $('warningBox').classList.add('visible');
+      }
+    }
+    if (!laterSupported) {
+      $('laterUnsupportedBox').classList.add('visible');
+      $('fileFoot').hidden = true;
+    }
+
+    $('modeLive').addEventListener('change', () => setMode('live'));
+    $('modeRecord').addEventListener('change', () => setMode('record'));
     $('meetingTitle').addEventListener('input', (e) => { state.title = e.target.value; persist(); });
     $('participants').addEventListener('input', (e) => { state.participants = e.target.value; persist(); });
     $('startBtn').addEventListener('click', startRecording);
     $('stopBtn').addEventListener('click', stopRecording);
     $('newBtn').addEventListener('click', newMeeting);
+    $('recStartBtn').addEventListener('click', startRecordOnly);
+    $('recStopBtn').addEventListener('click', stopRecordOnly);
+    $('laterStopBtn').addEventListener('click', () => {
+      if (!later) return;
+      if (!window.confirm('文字にするのを途中で止めますか？\nここまでの文字は残ります。録音は消えません。')) return;
+      later.stopped = true;
+      if (later.recog) { try { later.recog.stop(); } catch (e) { finishLater(); } } else finishLater();
+    });
+    $('pickFileBtn').addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) transcribeFile(f);
+    });
     $('saveMdBtn').addEventListener('click', saveMd);
     $('copyBtn').addEventListener('click', copyToClipboard);
     $('shareBtn').addEventListener('click', shareMd);
@@ -1031,14 +1742,16 @@
 
     shareType = detectShare();
     $('shareBtn').hidden = !shareType;
-
-    if (!SR) {
-      $('startBtn').disabled = true;
-      if (isIOS && isStandalone) $('iosStandaloneBox').classList.add('visible');
-      else $('warningBox').classList.add('visible');
-    }
+    if (!recordSupported) { $('modeRecord').disabled = true; }
+    if (!liveSupported) { $('modeLive').disabled = true; }
+    updateBusy();
 
     checkLocal();
+
+    if (recordSupported) {
+      try { await repairInterrupted(); } catch (e) {}
+    }
+    await renderRecList();
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(() => {});

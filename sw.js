@@ -1,7 +1,7 @@
 // KSP 音声文字起こし service worker
 // 画面のファイルを端末に保存しておき、電波が弱いときでも開けるようにする。
 // 内容を変えたら VERSION を上げると、古い保存分が入れ替わる。
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'ksp-transcriber-' + VERSION;
 const APP_FILES = [
   './',
@@ -31,15 +31,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // フォントなど外部のものはそのまま
 
-  // ページ本体：まずネットから最新を取り、だめなら保存分を使う
+  // ページ本体：まずネットから最新を取る。電波がない・弱い（3秒で返ってこない）ときは保存分を使う
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+    event.respondWith((async () => {
+      const cached = await caches.match('./index.html');
+      const net = fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        }
         return res;
-      }).catch(() => caches.match('./index.html'))
-    );
+      });
+      if (!cached) return net;
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), 3000));
+      return Promise.race([net.catch(() => cached), timeout]);
+    })());
     return;
   }
 
